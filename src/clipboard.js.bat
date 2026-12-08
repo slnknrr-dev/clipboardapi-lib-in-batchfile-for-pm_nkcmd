@@ -1,4 +1,5 @@
 @if (@X)==(@Y) @end /* clipboard: clipboard text. nkcmd package, JScript build, ABI 1..1
+@rem nkcmd-features: get set clear
 @if not defined NKCMD_VER (@echo clipboard - part of nkcmd. Install it with: nkcmd pm add clipboard>&2&@echo.>&2&@"%WinDir%\System32\cscript.exe" //nologo //E:JScript "%~f0" clipboard --help 1>&2&@"%WinDir%\System32\cmd.exe" /D /C exit /b -1&@goto :eof)
 @set /a ".clipboard.bad=((NKCMD_VER-1)|(1-NKCMD_VER))>>31"
 @if not "%.clipboard.bad%" == "0" (@set ".clipboard.bad="&@echo clipboard: needs nkcmd ABI 1, this nkcmd has ABI %NKCMD_VER%>&2&@"%WinDir%\System32\cmd.exe" /D /C exit /b -5&@goto :eof)
@@ -19,7 +20,7 @@ function help() {
   say("  clipboard set <text...>   puts the words, joined by spaces; OK|FAIL SET; errorlevel = failures");
   say("  clipboard set             puts standard input: echo text| nkcmd clipboard set");
   say("  clipboard clear           OK|FAIL CLEAR");
-  say("  clipboard files           not in this build: errorlevel -5");
+  say("  clipboard files           paths of files copied in Explorer: in the PowerShell build (nkcmd passes it on)");
 }
 function put(text) {
   var tmp = fso.BuildPath(sh.ExpandEnvironmentStrings("%TEMP%"), fso.GetTempName());
@@ -51,5 +52,6 @@ if (verb == "clear") {
   if (put("") == 0) { say("OK CLEAR"); WScript.Quit(0); }
   say("FAIL CLEAR"); WScript.Quit(1);
 }
-if (verb == "files") { WScript.StdErr.WriteLine("clipboard: files is not in this build; it needs the PowerShell build"); WScript.Quit(-5); }
+// not in this build: -9 makes nkcmd pass the call to the next build (PowerShell)
+if (verb == "files") WScript.Quit(-9);
 fail("unknown command " + verb);

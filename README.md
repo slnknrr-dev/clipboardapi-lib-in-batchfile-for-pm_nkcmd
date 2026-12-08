@@ -6,10 +6,10 @@
 | name | clipboard |
 | version | 0.1.0 |
 | category | desktop |
-| builds | js |
+| builds | js ps |
 | abi | 1 |
 
-Reads the text in the clipboard line by line and puts text into it, from arguments or from standard input. A package for [nkcmd](https://github.com/slnknrr-dev/nkcmd-cli-in-batchfile), the command set for Windows in one batch file: it does nothing on its own, run it through `nkcmd`. Build: JScript.
+Reads the text in the clipboard line by line and puts text into it, from arguments or from standard input. A package for [nkcmd](https://github.com/slnknrr-dev/nkcmd-cli-in-batchfile), the command set for Windows in one batch file: it does nothing on its own, run it through `nkcmd`. Builds: JScript, PowerShell. nkcmd runs the build with more features first (`nkcmd pm ls` shows them); a command that build lacks goes to the other one, and `NKCMD_HOST=js` or `NKCMD_HOST=ps` puts that build first.
 
 ## Install
 
@@ -26,7 +26,7 @@ nkcmd clipboard                 the text in the clipboard; errorlevel = lines (0
 nkcmd clipboard set <text...>   puts the words, joined by spaces; OK|FAIL SET; errorlevel = failures
 nkcmd clipboard set             puts standard input: echo text| nkcmd clipboard set
 nkcmd clipboard clear           OK|FAIL CLEAR
-nkcmd clipboard files           not in this build: errorlevel -5
+nkcmd clipboard files           paths of files copied in Explorer; errorlevel = count
 ```
 
 ```bat
@@ -36,7 +36,7 @@ dir /b | nkcmd clipboard set
 
 Text is written through `clip.exe` (Windows Vista and newer) as UTF-16, so any language survives the round trip. Printing follows the console code page: characters outside it come out as `?`. The tests change the clipboard and put the old text back when they finish.
 
-From another batch file, call it with `call nkcmd clipboard ...`. `for /f` reads the output but loses the errorlevel; read the errorlevel from a direct `call`. An errorlevel below zero is an error of nkcmd or of the call: -1 bad arguments, -5 not supported by this build or this Windows.
+From another batch file, call it with `call nkcmd clipboard ...`. `for /f` reads the output but loses the errorlevel; read the errorlevel from a direct `call`. An errorlevel below zero is an error of nkcmd or of the call: -1 bad arguments, -5 not supported by this Windows.
 
 ## Build and test
 
