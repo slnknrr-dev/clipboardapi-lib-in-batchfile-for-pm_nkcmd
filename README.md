@@ -34,7 +34,7 @@ for /f "delims=" %%l in ('nkcmd clipboard') do echo got: %%l
 dir /b | nkcmd clipboard set
 ```
 
-Text is written through `clip.exe` (Windows Vista and newer) as UTF-16, so any language survives the round trip. Printing follows the console code page: characters outside it come out as `?`. The tests change the clipboard and put the old text back when they finish.
+Text is written through `clip.exe` (Windows Vista and newer) as UTF-16, so any language survives the round trip. The JScript build reads through Internet Explorer's `clipboardData`, which reads nothing on Windows Server with Enhanced Security Configuration; whenever it reads nothing, the PowerShell build gives the answer, so an empty clipboard takes the slower path. Printing follows the console code page: characters outside it come out as `?`. The tests change the clipboard and put the old text back when they finish.
 
 From another batch file, call it with `call nkcmd clipboard ...`. `for /f` reads the output but loses the errorlevel; read the errorlevel from a direct `call`. An errorlevel below zero is an error of nkcmd or of the call: -1 bad arguments, -5 not supported by this Windows.
 

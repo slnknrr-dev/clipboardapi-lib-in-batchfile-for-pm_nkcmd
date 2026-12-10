@@ -37,8 +37,11 @@ for (var i = 0; i < a.length; i++) {
 }
 var verb = rest.length ? rest.shift().toLowerCase() : "";
 if (verb == "") {
-  var t = new ActiveXObject("htmlfile").parentWindow.clipboardData.getData("Text");
-  if (t == null || String(t).replace(/\uFEFF/g, "") === "") WScript.Quit(0);
+  var t = null;
+  try { t = new ActiveXObject("htmlfile").parentWindow.clipboardData.getData("Text"); } catch (e) {}
+  // htmlfile reads nothing both from an empty clipboard and when Internet Explorer may not read it
+  // (Enhanced Security Configuration on Windows Server): -9 lets the PowerShell build answer instead.
+  if (t == null || String(t).replace(/\uFEFF/g, "") === "") WScript.Quit(-9);
   var lines = String(t).replace(/\uFEFF/g, "").replace(/\r\n$/, "").split(/\r\n|\n|\r/);
   for (var i = 0; i < lines.length; i++) say(lines[i]);
   WScript.Quit(lines.length);
